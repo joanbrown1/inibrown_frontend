@@ -1,0 +1,67 @@
+:root {
+  /* Brand palette */
+  --color-midnight: #0e0e10;
+  --color-ivory: #faf8f4;
+  --color-sunset: #e66b27;
+  --color-indigo: #38358c;
+  --color-gold: #e5b63d;
+  --color-emerald: #15594b;
+  --color-crimson: #b82d40;
+  --color-ocean: #2369a8;
+  --color-terracotta: #a45338;
+
+  /* Semantic surfaces */
+  --color-bg: var(--color-ivory);
+  --color-fg: var(--color-midnight);
+  --color-muted: color-mix(in srgb, var(--color-midnight) 58%, transparent);
+  --color-border: color-mix(in srgb, var(--color-midnight) 8%, transparent);
+  --color-accent: var(--color-sunset);
+  --color-accent-contrast: #ffffff;
+
+  /* Typography */
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-editorial: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-admin: 'Inter', system-ui, sans-serif;
+
+  --text-display: clamp(2.75rem, 5.5vw + 1rem, 5.5rem);
+  --text-h1: clamp(2.15rem, 3.2vw + 1rem, 3.85rem);
+  --text-h2: clamp(1.75rem, 2.2vw + 0.75rem, 2.85rem);
+  --text-h3: clamp(1.25rem, 1.2vw + 0.75rem, 1.75rem);
+  --text-lead: clamp(1.0625rem, 0.45vw + 0.95rem, 1.2rem);
+  --text-body: clamp(0.9375rem, 0.15vw + 0.9rem, 1.025rem);
+  --text-small: clamp(0.8125rem, 0.1vw + 0.75rem, 0.875rem);
+  --text-eyebrow: clamp(0.6875rem, 0.08vw + 0.65rem, 0.75rem);
+
+  /* Layout */
+  --container-max: 90rem;
+  --gutter: clamp(1.25rem, 3.5vw, 3rem);
+  --header-height: 4.75rem;
+  --section-space: clamp(3rem, 5.5vw, 5rem);
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 180ms;
+  --duration-base: 400ms;
+  --duration-slow: 800ms;
+
+  /* Focus */
+  --focus-ring: 0 0 0 2px var(--color-ivory), 0 0 0 4px var(--color-sunset);
+}
+
+[data-theme='dark-gallery'] {
+  --color-bg: var(--color-midnight);
+  --color-fg: var(--color-ivory);
+  --color-muted: color-mix(in srgb, var(--color-ivory) 65%, transparent);
+  --color-border: color-mix(in srgb, var(--color-ivory) 14%, transparent);
+  --color-accent: var(--color-gold);
+  --focus-ring: 0 0 0 2px var(--color-midnight), 0 0 0 4px var(--color-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
