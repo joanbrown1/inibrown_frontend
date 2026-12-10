@@ -27,7 +27,11 @@ export function SiteHeader({
       <header
         className={cn(
           'fixed inset-x-0 top-0 z-50 transition-all duration-500',
-          isScrolled ? 'px-3 pt-3 sm:px-6' : 'px-0 pt-0',
+          isScrolled
+            ? 'px-3 pt-3 sm:px-6'
+            : solid
+              ? 'border-b border-midnight/8 bg-ivory/95 px-0 pt-0 backdrop-blur-md'
+              : 'bg-transparent px-0 pt-0',
         )}
       >
         <div
@@ -36,8 +40,8 @@ export function SiteHeader({
             isScrolled
               ? 'max-w-7xl rounded-full border border-midnight/8 bg-white/85 px-5 py-2.5 text-midnight shadow-[0_8px_30px_rgba(14,14,16,0.08)] backdrop-blur-xl sm:px-7'
               : solid
-                ? 'container-page h-[var(--header-height)] bg-ivory/90 text-midnight backdrop-blur-md'
-                : 'container-page h-[var(--header-height)] bg-transparent text-ivory',
+                ? 'container-page h-[var(--header-height)] text-midnight'
+                : 'container-page h-[var(--header-height)] text-ivory',
           )}
         >
           <Wordmark inverse={!solid} />

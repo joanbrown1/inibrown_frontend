@@ -9,6 +9,7 @@ import type {
   SiteSettings,
 } from '@/types'
 import rawCatalogue from './artwork-catalogue.json'
+import { API_BASE_URL } from '@/services/api/client'
 
 interface RawCatalogueItem {
   order: number
@@ -34,7 +35,7 @@ interface RawCatalogueItem {
 }
 
 export function artworkImageUrl(filename: string): string {
-  return `/api/v1/media/artworks/${encodeURIComponent(filename)}`
+  return `${API_BASE_URL}/media/artworks/${encodeURIComponent(filename)}`
 }
 
 export const artworks: Artwork[] = (rawCatalogue as RawCatalogueItem[]).map((item) => ({
