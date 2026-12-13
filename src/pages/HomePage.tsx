@@ -91,47 +91,125 @@ export function HomePage() {
         tagline={artist?.tagline ?? 'A Lifetime Expressed in Colour.'}
       />
 
-      {/* Section B: Artistic legacy — tight horizontal split */}
+      {/* Section B: Artistic legacy — visual museum bento with artwork & timeline */}
       <Section className="bg-ivory">
-        <div className="grid items-end gap-8 lg:grid-cols-[0.85fr_1.15fr]">
-          <Reveal>
-            <span className="inline-flex items-center rounded-full border border-sunset/20 bg-sunset/8 px-3.5 py-1 text-eyebrow text-sunset">
-              Artistic Legacy
-            </span>
-            <h2 className="mt-3 font-display text-h2">
-              Three decades of colour, exhibitions and{' '}
-              <span className="font-editorial font-normal italic">cultural presence.</span>
-            </h2>
-            <p className="mt-3 text-midnight/65">
-              From Federal Polytechnic Auchi to international exhibitions across seven
-              countries, Ini Brown&apos;s practice bridges mastery and lived African stories.
-            </p>
-          </Reveal>
+        <div className="relative overflow-hidden rounded-[2rem] border border-midnight/10 bg-midnight p-6 text-ivory shadow-2xl sm:p-10 lg:p-12">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_10%_15%,rgba(230,107,39,0.28),transparent_45%),radial-gradient(circle_at_90%_85%,rgba(35,105,168,0.28),transparent_50%),radial-gradient(circle_at_55%_10%,rgba(229,182,61,0.16),transparent_40%)]"
+          />
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map((stat, index) => (
-              <Reveal key={stat.id} delay={0.04 * index}>
-                <div className="flex h-full flex-col justify-between rounded-2xl border border-midnight/6 bg-white p-5 shadow-[0_2px_12px_rgba(14,14,16,0.03)]">
-                  <span
-                    className="size-2 rounded-full"
-                    style={{ backgroundColor: statAccents[index % statAccents.length] }}
-                    aria-hidden
-                  />
-                  <div className="mt-5">
-                    <p className="font-display text-4xl font-bold leading-none tracking-[-0.04em] text-midnight xl:text-[2.75rem]">
-                      <AnimatedCounter
-                        value={stat.value}
-                        prefix={stat.prefix}
-                        suffix={stat.suffix}
-                      />
+          <div className="relative grid gap-6 lg:grid-cols-12 lg:items-stretch">
+            {/* Left: Editorial story + 3-step career timeline */}
+            <Reveal className="flex flex-col justify-between lg:col-span-5">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full border border-gold/35 bg-gold/10 px-3.5 py-1 text-eyebrow text-gold">
+                  <span className="size-1.5 rounded-full bg-gold" aria-hidden />
+                  Artistic Legacy
+                </span>
+                <h2 className="mt-4 font-display text-h2 text-ivory">
+                  Three decades of colour, exhibitions and{' '}
+                  <span className="font-editorial font-normal italic text-gold">
+                    cultural presence.
+                  </span>
+                </h2>
+                <p className="mt-4 text-sm leading-relaxed text-ivory/75 sm:text-base">
+                  From Federal Polytechnic Auchi to international exhibitions across seven
+                  countries, Ini Brown&apos;s practice bridges technical mastery with lived
+                  African stories.
+                </p>
+              </div>
+
+              <ol className="mt-7 space-y-3.5 border-l border-ivory/15 pl-4">
+                {[
+                  {
+                    place: 'Auchi, Edo State',
+                    detail: 'First Class Honours, Federal Polytechnic Auchi',
+                  },
+                  {
+                    place: 'England',
+                    detail: 'Informal training & research in watercolour',
+                  },
+                  {
+                    place: 'Abuja & 7 Countries',
+                    detail: '30+ solo & group exhibitions, studio & mentorship',
+                  },
+                ].map((step) => (
+                  <li key={step.place} className="relative">
+                    <span
+                      aria-hidden
+                      className="absolute -left-[1.3125rem] top-1.5 size-2 rounded-full bg-gold ring-4 ring-midnight"
+                    />
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-gold">
+                      {step.place}
                     </p>
-                    <p className="mt-2 text-xs font-medium leading-snug text-midnight/60">
-                      {stat.label}
+                    <p className="mt-0.5 text-sm text-ivory/80">{step.detail}</p>
+                  </li>
+                ))}
+              </ol>
+            </Reveal>
+
+            {/* Center: Visual artwork centerpiece */}
+            <Reveal delay={0.08} className="lg:col-span-4">
+              <Link
+                to="/gallery"
+                className="group relative flex h-full min-h-[320px] flex-col justify-end overflow-hidden rounded-3xl border border-ivory/15 bg-black/30 p-5 no-underline"
+              >
+                <img
+                  src={artworkImageUrl('THE_CORAL_QUEEN.jpeg')}
+                  alt="The Coral Queen by Ini Brown"
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div
+                  aria-hidden
+                  className="absolute inset-0 bg-gradient-to-t from-midnight/90 via-midnight/25 to-transparent"
+                />
+                <div className="relative flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold">
+                      Signature Mastery
+                    </p>
+                    <p className="mt-0.5 font-display text-xl font-semibold text-ivory">
+                      Watercolour, Oil &amp; Acrylic
                     </p>
                   </div>
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-ivory/25 bg-midnight/50 text-ivory backdrop-blur-md transition-colors group-hover:border-gold group-hover:bg-gold group-hover:text-midnight">
+                    <ArrowUpRight size={17} aria-hidden />
+                  </span>
                 </div>
-              </Reveal>
-            ))}
+              </Link>
+            </Reveal>
+
+            {/* Right: Bold pigment-accented stat stack */}
+            <div className="grid grid-cols-2 gap-3.5 lg:col-span-3 lg:grid-cols-1">
+              {stats.map((stat, index) => {
+                const accent = statAccents[index % statAccents.length]
+                return (
+                  <Reveal key={stat.id} delay={0.05 * index}>
+                    <div className="flex h-full items-center justify-between gap-3 rounded-2xl border border-ivory/12 bg-ivory/[0.06] px-4 py-4 backdrop-blur-md transition-colors hover:border-ivory/25 hover:bg-ivory/[0.1]">
+                      <div>
+                        <p className="font-display text-3xl font-bold leading-none tracking-[-0.04em] text-ivory sm:text-4xl">
+                          <AnimatedCounter
+                            value={stat.value}
+                            prefix={stat.prefix}
+                            suffix={stat.suffix}
+                          />
+                        </p>
+                        <p className="mt-1.5 text-[11px] font-medium leading-snug text-ivory/65">
+                          {stat.label}
+                        </p>
+                      </div>
+                      <span
+                        className="h-9 w-1.5 shrink-0 rounded-full"
+                        style={{ backgroundColor: accent }}
+                        aria-hidden
+                      />
+                    </div>
+                  </Reveal>
+                )
+              })}
+            </div>
           </div>
         </div>
       </Section>

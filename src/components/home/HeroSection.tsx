@@ -12,15 +12,49 @@ type HeroSectionProps = {
 
 export function HeroSection({ artworks, tagline }: HeroSectionProps) {
   const [index, setIndex] = useState(0)
+  const [allLoaded, setAllLoaded] = useState(false)
   const reduceMotion = useReducedMotion()
 
+  // Preload all hero images and wait until every slide is ready before auto-advancing
   useEffect(() => {
-    if (artworks.length <= 1 || reduceMotion) return
+    const urls = artworks
+      .map((art) => art.images[0]?.url)
+      .filter((url): url is string => Boolean(url))
+
+    if (urls.length === 0) return
+
+    let cancelled = false
+    let completed = 0
+
+    const markDone = () => {
+      completed += 1
+      if (!cancelled && completed >= urls.length) {
+        setAllLoaded(true)
+      }
+    }
+
+    urls.forEach((url) => {
+      const img = new window.Image()
+      img.onload = markDone
+      img.onerror = markDone
+      img.src = url
+      if (img.complete) {
+        markDone()
+      }
+    })
+
+    return () => {
+      cancelled = true
+    }
+  }, [artworks])
+
+  useEffect(() => {
+    if (!allLoaded || artworks.length <= 1 || reduceMotion) return
     const timer = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % artworks.length)
     }, 6500)
     return () => window.clearInterval(timer)
-  }, [artworks.length, reduceMotion])
+  }, [allLoaded, artworks.length, reduceMotion])
 
   const current = artworks[index]
   const image = current?.images[0]
@@ -42,6 +76,8 @@ export function HeroSection({ artworks, tagline }: HeroSectionProps) {
               alt={image.alt}
               width={1600}
               height={1000}
+              fetchPriority={index === 0 ? 'high' : 'auto'}
+              decoding="async"
               className="h-full w-full object-cover object-center"
             />
           </motion.div>

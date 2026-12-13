@@ -1,5 +1,9 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { geoGraticule10, geoNaturalEarth1, geoPath } from 'd3-geo'
+import { feature } from 'topojson-client'
+import type { GeometryCollection, Topology } from 'topojson-specification'
+import worldAtlas from 'world-atlas/countries-110m.json'
 import { ArrowUpRight, Globe2, MapPin } from 'lucide-react'
 import type { Exhibition } from '@/types'
 import { cn } from '@/utils/cn'
@@ -8,15 +12,86 @@ type InternationalJourneyProps = {
   exhibitions: Exhibition[]
 }
 
-const countryPins = [
-  { name: 'United States', region: 'North America', x: 215, y: 175 },
-  { name: 'England', region: 'Europe', x: 472, y: 132 },
-  { name: 'France', region: 'Europe', x: 484, y: 158 },
-  { name: 'Germany', region: 'Europe', x: 512, y: 140 },
-  { name: 'Sweden', region: 'Northern Europe', x: 530, y: 98 },
-  { name: 'Nigeria', region: 'West Africa · Home Base', x: 506, y: 268 },
-  { name: 'South Africa', region: 'Southern Africa', x: 556, y: 375 },
-] as const
+interface CountryPin {
+  name: string
+  isoNumeric: string
+  region: string
+  coordinates: [number, number] // [lon, lat]
+  labelDx: number
+  labelDy: number
+  labelAnchor: 'start' | 'middle' | 'end'
+}
+
+const countryPins: CountryPin[] = [
+  {
+    name: 'United States',
+    isoNumeric: '840',
+    region: 'North America',
+    coordinates: [-98.5, 39.8],
+    labelDx: 0,
+    labelDy: -13,
+    labelAnchor: 'middle',
+  },
+  {
+    name: 'England',
+    isoNumeric: '826',
+    region: 'Europe',
+    coordinates: [-1.5, 52.8],
+    labelDx: -12,
+    labelDy: -5,
+    labelAnchor: 'end',
+  },
+  {
+    name: 'France',
+    isoNumeric: '250',
+    region: 'Europe',
+    coordinates: [2.2, 46.6],
+    labelDx: -10,
+    labelDy: 14,
+    labelAnchor: 'end',
+  },
+  {
+    name: 'Germany',
+    isoNumeric: '276',
+    region: 'Europe',
+    coordinates: [10.4, 51.2],
+    labelDx: 12,
+    labelDy: 5,
+    labelAnchor: 'start',
+  },
+  {
+    name: 'Sweden',
+    isoNumeric: '752',
+    region: 'Northern Europe',
+    coordinates: [16.5, 61.5],
+    labelDx: 12,
+    labelDy: -6,
+    labelAnchor: 'start',
+  },
+  {
+    name: 'Nigeria',
+    isoNumeric: '566',
+    region: 'West Africa · Home Base',
+    coordinates: [7.49, 9.08],
+    labelDx: -12,
+    labelDy: 5,
+    labelAnchor: 'end',
+  },
+  {
+    name: 'South Africa',
+    isoNumeric: '710',
+    region: 'Southern Africa',
+    coordinates: [25.0, -29.0],
+    labelDx: 12,
+    labelDy: 5,
+    labelAnchor: 'start',
+  },
+]
+
+const pinByIso = new Map(countryPins.map((p) => [p.isoNumeric, p]))
+
+const MAP_WIDTH = 960
+const MAP_HEIGHT = 480
 
 export function InternationalJourney({ exhibitions }: InternationalJourneyProps) {
   const [selected, setSelected] = useState<string>('Nigeria')
@@ -25,125 +100,200 @@ export function InternationalJourney({ exhibitions }: InternationalJourneyProps)
     (e) => e.country.toLowerCase() === selected.toLowerCase(),
   )
 
+  const mapData = useMemo(() => {
+    const topology = worldAtlas as unknown as Topology<{
+      countries: GeometryCollection
+    }>
+    const allCountries = feature(topology, topology.objects.countries)
+    // Exclude Antarctica (010) so the inhabited continents fill the frame generously
+    const visibleFeatures = allCountries.features.filter(
+      (f) => String(f.id) !== '010',
+    )
+
+    const projection = geoNaturalEarth1().fitExtent(
+      [
+        [14, 18],
+        [MAP_WIDTH - 14, MAP_HEIGHT - 14],
+      ],
+      { type: 'FeatureCollection', features: visibleFeatures },
+    )
+    const pathGenerator = geoPath(projection)
+
+    const countryPaths = visibleFeatures.map((f) => {
+      const iso = String(f.id ?? '').padStart(3, '0')
+      return {
+        id: iso,
+        d: pathGenerator(f) ?? '',
+        pin: pinByIso.get(iso),
+      }
+    })
+
+    const graticulePath = pathGenerator(geoGraticule10()) ?? ''
+
+    const nigeria = countryPins.find((p) => p.name === 'Nigeria')!
+    const projectedPins = countryPins.map((pin) => {
+      const coords = projection(pin.coordinates) ?? [0, 0]
+      const arcPath =
+        pin.name !== 'Nigeria'
+          ? pathGenerator({
+              type: 'LineString',
+              coordinates: [nigeria.coordinates, pin.coordinates],
+            }) ?? ''
+          : ''
+      return {
+        ...pin,
+        x: coords[0],
+        y: coords[1],
+        arcPath,
+      }
+    })
+
+    return { countryPaths, graticulePath, projectedPins }
+  }, [])
+
   return (
     <div className="mt-8 overflow-hidden rounded-[2rem] border border-midnight/10 bg-midnight text-ivory shadow-2xl">
-      <div className="grid lg:grid-cols-[1.15fr_0.85fr]">
-        {/* Interactive Artistic World Map */}
+      <div className="grid lg:grid-cols-[1.22fr_0.78fr]">
+        {/* Geographically Accurate Interactive World Map (Natural Earth 110m) */}
         <div className="relative min-w-0 overflow-hidden border-b border-ivory/10 p-5 sm:p-8 lg:border-b-0 lg:border-r">
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_60%,rgba(35,105,168,0.28),transparent_65%),radial-gradient(circle_at_25%_35%,rgba(230,107,39,0.18),transparent_55%)]"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_52%_58%,rgba(35,105,168,0.26),transparent_65%),radial-gradient(circle_at_24%_32%,rgba(230,107,39,0.14),transparent_55%)]"
           />
 
-          <div className="relative flex items-center justify-between gap-4">
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs font-medium text-ivory/70">
               <Globe2 size={15} className="text-gold" aria-hidden />
               <span>7 Countries · 30+ Exhibitions</span>
             </div>
             <span className="rounded-full border border-ivory/15 bg-ivory/8 px-3 py-1 text-[11px] font-medium text-gold">
-              Click a pin or country
+              Select a country or pin
             </span>
           </div>
 
-          {/* Stylized continent map with interactive exhibition pins */}
           <div className="relative mt-4">
             <svg
-              viewBox="0 0 960 460"
-              className="h-auto w-full"
+              viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`}
+              className="h-auto w-full select-none"
               role="img"
-              aria-label="Map of Ini Brown's international exhibitions across 7 countries"
+              aria-label="Accurate world map of Ini Brown's international exhibitions across 7 countries"
             >
-              {/* Subtle graticule lines */}
-              {[110, 220, 330].map((y) => (
-                <line
-                  key={y}
-                  x1="20"
-                  y1={y}
-                  x2="940"
-                  y2={y}
-                  stroke="rgba(250,248,244,0.06)"
-                  strokeDasharray="4 6"
-                />
-              ))}
+              {/* Subtle geographic graticule */}
+              <path
+                d={mapData.graticulePath}
+                fill="none"
+                stroke="rgba(250,248,244,0.055)"
+                strokeWidth="0.7"
+              />
 
-              {/* Simplified clean continental silhouettes */}
-              <g fill="rgba(250,248,244,0.11)" stroke="rgba(250,248,244,0.16)" strokeWidth="1">
-                {/* North America */}
-                <path d="M90,95 L180,75 L270,95 L295,145 L255,205 L210,225 L165,205 L115,155 Z" />
-                {/* South America */}
-                <path d="M235,245 L295,255 L325,310 L290,395 L255,410 L235,345 L220,285 Z" />
-                {/* Europe */}
-                <path d="M445,105 L520,75 L595,95 L585,155 L525,175 L460,170 L445,135 Z" />
-                {/* Africa */}
-                <path d="M445,195 L535,188 L605,235 L615,295 L575,392 L525,392 L495,315 L445,265 Z" />
-                {/* Asia */}
-                <path d="M595,90 L765,95 L845,155 L825,235 L735,260 L645,225 L595,165 Z" />
-                {/* Australia */}
-                <path d="M750,310 L835,315 L855,375 L785,390 L740,360 Z" />
-              </g>
-
-              {/* Connecting arcs from Nigeria to international destinations */}
-              {countryPins
-                .filter((p) => p.name !== 'Nigeria')
-                .map((pin) => {
-                  const active = pin.name === selected
-                  const midX = (506 + pin.x) / 2
-                  const midY = Math.min(268, pin.y) - 42
+              {/* Real Natural Earth country polygons */}
+              <g>
+                {mapData.countryPaths.map(({ id, d, pin }) => {
+                  const isHighlighted = Boolean(pin)
+                  const isSelected = pin?.name === selected
                   return (
                     <path
-                      key={pin.name}
-                      d={`M506,268 Q${midX},${midY} ${pin.x},${pin.y}`}
-                      fill="none"
-                      stroke={active ? '#E5B63D' : 'rgba(230,107,39,0.35)'}
-                      strokeWidth={active ? 2.2 : 1.2}
-                      strokeDasharray={active ? undefined : '4 4'}
+                      key={id}
+                      d={d}
+                      onClick={pin ? () => setSelected(pin.name) : undefined}
+                      className={cn(
+                        'transition-colors duration-300',
+                        isHighlighted && 'cursor-pointer',
+                      )}
+                      fill={
+                        isSelected
+                          ? 'rgba(229,182,61,0.55)'
+                          : isHighlighted
+                            ? 'rgba(230,107,39,0.32)'
+                            : 'rgba(250,248,244,0.1)'
+                      }
+                      stroke={
+                        isSelected
+                          ? '#E5B63D'
+                          : isHighlighted
+                            ? 'rgba(230,107,39,0.75)'
+                            : 'rgba(250,248,244,0.16)'
+                      }
+                      strokeWidth={isSelected ? 1.15 : isHighlighted ? 0.85 : 0.45}
                     />
                   )
                 })}
+              </g>
 
-              {/* Interactive pins */}
-              {countryPins.map((pin) => {
-                const active = pin.name === selected
-                return (
-                  <g
-                    key={pin.name}
-                    className="cursor-pointer"
-                    onClick={() => setSelected(pin.name)}
-                  >
-                    {active ? (
+              {/* Great-circle geodesic arcs from Abuja, Nigeria to exhibition countries */}
+              <g>
+                {mapData.projectedPins
+                  .filter((p) => p.arcPath)
+                  .map((pin) => {
+                    const active = pin.name === selected
+                    return (
+                      <path
+                        key={pin.name}
+                        d={pin.arcPath}
+                        fill="none"
+                        stroke={active ? '#E5B63D' : 'rgba(230,107,39,0.45)'}
+                        strokeWidth={active ? 2.1 : 1.1}
+                        strokeDasharray={active ? undefined : '4 4'}
+                        strokeLinecap="round"
+                      />
+                    )
+                  })}
+              </g>
+
+              {/* Interactive country pins */}
+              <g>
+                {mapData.projectedPins.map((pin) => {
+                  const active = pin.name === selected
+                  const isHome = pin.name === 'Nigeria'
+                  return (
+                    <g
+                      key={pin.name}
+                      className="cursor-pointer"
+                      onClick={() => setSelected(pin.name)}
+                    >
+                      {active ? (
+                        <circle
+                          cx={pin.x}
+                          cy={pin.y}
+                          r="15"
+                          fill="rgba(229,182,61,0.22)"
+                        />
+                      ) : null}
                       <circle
                         cx={pin.x}
                         cy={pin.y}
-                        r="16"
-                        fill="rgba(229,182,61,0.22)"
+                        r={active ? 6.5 : isHome ? 5.5 : 4.5}
+                        fill={active || isHome ? '#E5B63D' : '#E66B27'}
+                        stroke="#0E0E10"
+                        strokeWidth="1.8"
                       />
-                    ) : null}
-                    <circle
-                      cx={pin.x}
-                      cy={pin.y}
-                      r={active ? 7 : 5}
-                      fill={active ? '#E5B63D' : '#E66B27'}
-                      stroke="#0E0E10"
-                      strokeWidth="2"
-                    />
-                    <text
-                      x={pin.x}
-                      y={pin.y - 12}
-                      textAnchor="middle"
-                      fill={active ? '#FAF8F4' : 'rgba(250,248,244,0.68)'}
-                      fontSize={active ? '12' : '10.5'}
-                      fontWeight={active ? '600' : '400'}
-                    >
-                      {pin.name}
-                    </text>
-                  </g>
-                )
-              })}
+                      <text
+                        x={pin.x + pin.labelDx}
+                        y={pin.y + pin.labelDy}
+                        textAnchor={pin.labelAnchor}
+                        fill={active ? '#FAF8F4' : 'rgba(250,248,244,0.78)'}
+                        fontSize={active ? '12.5' : '11'}
+                        fontWeight={active ? '600' : '500'}
+                        style={{ paintOrder: 'stroke' }}
+                        stroke="#0E0E10"
+                        strokeWidth="3.5"
+                        strokeLinejoin="round"
+                      >
+                        {pin.name}
+                      </text>
+                    </g>
+                  )
+                })}
+              </g>
             </svg>
           </div>
 
           {/* Country quick-select pills */}
-          <div className="relative mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Exhibition countries">
+          <div
+            className="relative mt-4 flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Exhibition countries"
+          >
             {countryPins.map((pin) => {
               const active = selected === pin.name
               return (
