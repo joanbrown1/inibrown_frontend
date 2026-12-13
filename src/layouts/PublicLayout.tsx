@@ -15,9 +15,9 @@ export function PublicLayout() {
   const transparentHero = location.pathname === '/'
   const resolvedSettings = settings ?? {
     email: 'brownini4@gmail.com',
-    whatsapp: null,
+    whatsapp: 'https://wa.me/2348023277734',
     instagram: null,
-    phone: '+2348023277734',
+    phone: '+234 8023277734',
     address: 'Abuja, FCT, Nigeria',
   }
 

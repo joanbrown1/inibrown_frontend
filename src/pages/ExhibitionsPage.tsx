@@ -4,13 +4,8 @@ import { ArrowUpRight, MapPin } from 'lucide-react'
 import { PageMeta } from '@/components/seo/PageMeta'
 import { PageHero } from '@/components/pages/PageHero'
 import { Section } from '@/components/ui/Section'
+import { getExhibitionVisual } from '@/content/exhibitionDetails'
 import { getExhibitions } from '@/services/content'
-import { artworkImageUrl } from '@/services/mock/data'
-
-const exhibitionVisuals: Record<string, string> = {
-  'the-content-2018': artworkImageUrl('THE_FESTIVAL_CROWD.jpeg'),
-  'moods-and-habitat-2022': artworkImageUrl('THE_CORAL_QUEEN.jpeg'),
-}
 
 export function ExhibitionsPage() {
   const { data: exhibitions = [] } = useQuery({
@@ -45,7 +40,7 @@ export function ExhibitionsPage() {
             .slice()
             .sort((a, b) => b.year - a.year)
             .map((exhibition) => {
-              const visual = exhibitionVisuals[exhibition.slug]
+              const visual = getExhibitionVisual(exhibition.slug)
               return (
                 <article
                   key={exhibition.id}
@@ -92,7 +87,7 @@ export function ExhibitionsPage() {
                             .join(', ')}
                         </p>
                       )}
-                      <p className="mt-3.5 text-sm leading-relaxed text-midnight/70">
+                      <p className="mt-3.5 line-clamp-4 text-sm leading-relaxed text-midnight/70">
                         {exhibition.description}
                       </p>
                     </div>

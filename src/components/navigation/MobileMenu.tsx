@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Mail, MessageCircle, Phone, X } from 'lucide-react'
+import { MessageCircle, X } from 'lucide-react'
 import { InstagramIcon } from '@/components/icons/InstagramIcon'
 import { Wordmark } from '@/components/ui/Wordmark'
 import { Button } from '@/components/ui/Button'
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { formatWhatsAppDisplay, whatsappChatUrl } from '@/lib/whatsapp'
 import { primaryNav } from './navConfig'
 import { cn } from '@/utils/cn'
 import type { SiteSettings } from '@/types'
@@ -113,6 +114,15 @@ export function MobileMenu({ open, onClose, settings }: MobileMenuProps) {
               </Button>
 
               <div className="flex flex-wrap items-center gap-5 text-ivory/75">
+                <a
+                  href={settings.whatsapp || whatsappChatUrl(settings.phone ?? undefined)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 no-underline hover:text-ivory"
+                >
+                  <MessageCircle size={18} aria-hidden />
+                  WhatsApp {formatWhatsAppDisplay(settings.phone ?? undefined)}
+                </a>
                 {settings.instagram ? (
                   <a
                     href={settings.instagram}
@@ -123,40 +133,6 @@ export function MobileMenu({ open, onClose, settings }: MobileMenuProps) {
                     <InstagramIcon className="size-[18px]" aria-hidden />
                     Instagram
                   </a>
-                ) : null}
-                {settings.whatsapp ? (
-                  <a
-                    href={settings.whatsapp}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 no-underline hover:text-ivory"
-                  >
-                    <MessageCircle size={18} aria-hidden />
-                    WhatsApp
-                  </a>
-                ) : null}
-                {settings.phone ? (
-                  <a
-                    href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                    className="inline-flex items-center gap-2 no-underline hover:text-ivory"
-                  >
-                    <Phone size={18} aria-hidden />
-                    {settings.phone}
-                  </a>
-                ) : null}
-                {settings.email ? (
-                  <a
-                    href={`mailto:${settings.email}`}
-                    className="inline-flex items-center gap-2 no-underline hover:text-ivory"
-                  >
-                    <Mail size={18} aria-hidden />
-                    Email
-                  </a>
-                ) : null}
-                {!settings.instagram && !settings.whatsapp && !settings.email ? (
-                  <p className="text-sm text-ivory/55">
-                    Social channels will appear here once configured.
-                  </p>
                 ) : null}
               </div>
             </div>

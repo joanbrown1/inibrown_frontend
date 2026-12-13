@@ -124,11 +124,11 @@ export const artistProfile: ArtistProfile = {
   secondaryTagline: 'Art. Culture. Legacy.',
   location: 'Abuja, FCT, Nigeria',
   shortBio:
-    'Ini Brown is a Nigerian artist based in Abuja, renowned as a master watercolourist with high proficiency in oil and acrylic. His career spans over three decades of exhibitions across Africa, Europe and the United States.',
+    'Ini Brown is a Nigerian artist based in Abuja, renowned as a master watercolourist with high proficiency in oil and acrylic. His career spans about four decades of exhibitions across Africa, Europe and the United States.',
   fullBio: [
     'Ini Brown is a Nigerian artist based in Abuja, FCT, Nigeria, renowned as a master watercolourist with high proficiency in oil and acrylic.',
     'He is regarded as one of the most prolific and versatile watercolourists practising in Africa. His distinctive technique, dramatic use of colour, creativity, originality and artistic dexterity characterise his work.',
-    'His career spans over three decades, during which he has participated in more than 30 solo and group exhibitions across Nigeria, South Africa, the United States, Sweden, England, France and Germany.',
+    'His career spans about four decades, during which he has participated in more than 30 solo and group exhibitions across Nigeria, South Africa, the United States, Sweden, England, France and Germany.',
     'His subject matter focuses on the daily lives of those within his immediate environment, portraying the diverse peoples and landscapes of Africa, their circumstances, aspirations, hopes, struggles and despairs.',
     'Based in Abuja, he continues to paint, exhibit and mentor.',
   ],
@@ -191,6 +191,22 @@ export const collections: Collection[] = [
 ]
 
 export const exhibitions: Exhibition[] = [
+  {
+    id: '3',
+    title: "Africa's Splendour",
+    slug: 'africas-splendour-2024',
+    year: 2024,
+    type: 'solo',
+    venue: 'ArtLab Gallery, 8 Isaac John Street, GRA, Ikeja',
+    city: 'Lagos',
+    country: 'Nigeria',
+    description:
+      "Solo exhibition presenting 40 watercolour masterpieces, 10 acrylics on canvas, plus pencil drawings and miniatures. The first show under ArtLab Gallery's rebrand from The Content, curated by Lekan Onabanjo and running 1–23 November 2024.",
+    startDate: '2024-11-01',
+    endDate: '2024-11-23',
+    featured: true,
+    published: true,
+  },
   {
     id: '1',
     title: 'The Content',
@@ -263,9 +279,9 @@ export const publications: Publication[] = [
 /** Contact channels remain unset until verified values are configured in admin. */
 export const siteSettings: SiteSettings = {
   email: 'brownini4@gmail.com',
-  whatsapp: null,
+  whatsapp: 'https://wa.me/2348023277734',
   instagram: null,
-  phone: '+2348023277734',
+  phone: '+234 8023277734',
   address: 'Abuja, FCT, Nigeria',
 }
 

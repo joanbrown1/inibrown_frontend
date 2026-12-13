@@ -9,6 +9,11 @@ import { PageHero } from '@/components/pages/PageHero'
 import { Section } from '@/components/ui/Section'
 import { Button } from '@/components/ui/Button'
 import { getSiteSettings, submitEnquiry } from '@/services/content'
+import {
+  buildEnquiryWhatsAppMessage,
+  formatWhatsAppDisplay,
+  whatsappChatUrl,
+} from '@/lib/whatsapp'
 
 const enquirySchema = z.object({
   fullName: z.string().min(2, 'Please enter your full name'),
@@ -50,8 +55,10 @@ export function ContactPage() {
   })
 
   const studioEmail = settings?.email ?? 'brownini4@gmail.com'
-  const studioPhone = settings?.phone ?? '+2348023277734'
+  const studioPhone = settings?.phone ?? '+234 8023277734'
+  const studioWhatsApp = settings?.whatsapp || whatsappChatUrl(studioPhone)
   const studioAddress = settings?.address ?? 'Abuja, FCT, Nigeria'
+  const whatsappDisplay = formatWhatsAppDisplay(studioPhone)
 
   const [submitted, setSubmitted] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -68,17 +75,32 @@ export function ContactPage() {
     },
   })
 
+  function openWhatsApp(url: string) {
+    const opened = window.open(url, '_blank', 'noopener,noreferrer')
+    if (!opened) {
+      window.location.href = url
+    }
+  }
+
   async function onSubmit(values: EnquiryFormValues) {
     setSubmitError(null)
+    const waUrl = whatsappChatUrl(
+      studioPhone,
+      buildEnquiryWhatsAppMessage(values),
+    )
+
     try {
       await submitEnquiry(values)
-      setSubmitted(true)
-      reset()
     } catch {
       setSubmitError(
-        `We could not send your enquiry right now. Please try again or email ${studioEmail} directly.`,
+        `We could not save your enquiry right now. Please try again, email ${studioEmail}, or message the studio on WhatsApp.`,
       )
+      return
     }
+
+    openWhatsApp(waUrl)
+    setSubmitted(true)
+    reset()
   }
 
   return (
@@ -91,7 +113,7 @@ export function ContactPage() {
       <PageHero
         eyebrow="Contact"
         title="Begin a conversation."
-        description="Collectors, institutions and collaborators are welcome. Enquiries are stored securely and answered by the studio."
+        description="Collectors, institutions and collaborators are welcome. Enquiries reach the studio by email, WhatsApp and the admin desk."
       />
       <Section narrow>
         <div className="mb-10 grid gap-4 sm:grid-cols-2">
@@ -114,26 +136,28 @@ export function ContactPage() {
             </a>
           </div>
 
-          {studioPhone ? (
-            <div className="flex flex-col justify-between gap-4 rounded-3xl border border-midnight/8 bg-white p-6 shadow-xs">
-              <div>
-                <p className="text-eyebrow text-sunset">Studio Phone</p>
-                <a
-                  href={`tel:${studioPhone.replace(/\s+/g, '')}`}
-                  className="mt-1 block font-display text-xl font-semibold text-midnight no-underline hover:text-sunset"
-                >
-                  {studioPhone}
-                </a>
-                <p className="mt-1 text-xs text-midnight/55">Calls &amp; studio enquiries</p>
-              </div>
+          <div className="flex flex-col justify-between gap-4 rounded-3xl border border-midnight/8 bg-white p-6 shadow-xs">
+            <div>
+              <p className="text-eyebrow text-sunset">Studio WhatsApp</p>
               <a
-                href={`tel:${studioPhone.replace(/\s+/g, '')}`}
-                className="inline-flex min-h-11 items-center justify-center self-start rounded-full border border-midnight/15 px-5 text-sm font-medium text-midnight no-underline transition-colors hover:border-midnight hover:bg-midnight hover:text-ivory"
+                href={studioWhatsApp}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 block font-display text-xl font-semibold text-midnight no-underline hover:text-sunset"
               >
-                Call Studio
+                {whatsappDisplay}
               </a>
+              <p className="mt-1 text-xs text-midnight/55">Messages &amp; studio enquiries</p>
             </div>
-          ) : null}
+            <a
+              href={studioWhatsApp}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-11 items-center justify-center self-start rounded-full border border-midnight/15 px-5 text-sm font-medium text-midnight no-underline transition-colors hover:border-midnight hover:bg-midnight hover:text-ivory"
+            >
+              Message on WhatsApp
+            </a>
+          </div>
         </div>
 
         {submitted ? (
@@ -144,14 +168,28 @@ export function ContactPage() {
           >
             <h2 className="font-display text-h3">Thank you</h2>
             <p className="mt-4 text-midnight/75">
-              Your enquiry has been received by the studio. We will respond as soon as possible.
+              Your enquiry has been saved for the studio and prepared in WhatsApp. Send the
+              WhatsApp message to complete delivery to {whatsappDisplay}.
             </p>
-            <Button className="mt-8" variant="secondary" onClick={() => setSubmitted(false)}>
-              Send another enquiry
-            </Button>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button
+                variant="primary"
+                onClick={() => openWhatsApp(whatsappChatUrl(studioPhone))}
+              >
+                Open WhatsApp again
+              </Button>
+              <Button variant="secondary" onClick={() => setSubmitted(false)}>
+                Send another enquiry
+              </Button>
+            </div>
           </div>
         ) : (
-          <form className="space-y-6" onSubmit={handleSubmit(onSubmit)} noValidate>
+          <form
+            id="enquiry-form"
+            className="space-y-6"
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
+          >
             {submitError ? (
               <div
                 className="rounded-2xl border border-crimson/30 bg-crimson/5 px-4 py-3 text-sm text-crimson"
@@ -231,7 +269,8 @@ export function ContactPage() {
               />
               <span>
                 I consent to the processing of my details for the purpose of this enquiry, in
-                accordance with the privacy policy.
+                accordance with the privacy policy. Submitting saves your enquiry for the studio
+                and opens WhatsApp to {whatsappDisplay}.
               </span>
             </label>
             {errors.privacyConsent ? (

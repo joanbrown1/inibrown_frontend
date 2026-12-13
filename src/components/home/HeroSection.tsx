@@ -127,7 +127,7 @@ export function HeroSection({ artworks, tagline }: HeroSectionProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.16 }}
         >
-          For over three decades, Ini Brown has captured the soul, humanity and diverse
+          For about four decades, Ini Brown has captured the soul, humanity and diverse
           landscapes of Africa through watercolour, oil and acrylic.
         </motion.p>
 

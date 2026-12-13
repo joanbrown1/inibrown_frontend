@@ -33,7 +33,7 @@ export function AboutPage() {
     <>
       <PageMeta
         title="About the Artist"
-        description="Meet Ini Brown — Nigerian master watercolourist based in Abuja, with over three decades of artistic excellence."
+        description="Meet Ini Brown — Nigerian master watercolourist based in Abuja, with about four decades of artistic excellence."
         path="/about"
       />
       <PageHero

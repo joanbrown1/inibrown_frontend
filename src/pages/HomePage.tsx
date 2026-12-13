@@ -19,6 +19,7 @@ import {
   getHeroArtworks,
   getPublications,
 } from '@/services/content'
+import { getExhibitionVisual } from '@/content/exhibitionDetails'
 import { artworkImageUrl } from '@/services/mock/data'
 
 const statAccents = ['#E66B27', '#38358C', '#15594B', '#2369A8']
@@ -38,10 +39,6 @@ const philosophyPillars = [
   },
 ]
 
-const exhibitionEraVisuals: Record<string, string> = {
-  'the-content-2018': artworkImageUrl('THE_FESTIVAL_CROWD.jpeg'),
-  'moods-and-habitat-2022': artworkImageUrl('THE_CORAL_QUEEN.jpeg'),
-}
 
 export function HomePage() {
   const { data: artist } = useQuery({ queryKey: ['artist'], queryFn: getArtistProfile })
@@ -81,7 +78,7 @@ export function HomePage() {
     <>
       <PageMeta
         title="Ini Brown"
-        description="A Lifetime Expressed in Colour. Nigerian master watercolourist Ini Brown — three decades of African art, humanity and cultural legacy."
+        description="A Lifetime Expressed in Colour. Nigerian master watercolourist Ini Brown — about four decades of African art, humanity and cultural legacy."
         path="/"
       />
 
@@ -108,7 +105,7 @@ export function HomePage() {
                   Artistic Legacy
                 </span>
                 <h2 className="mt-4 font-display text-h2 text-ivory">
-                  Three decades of colour, exhibitions and{' '}
+                  About four decades of colour, exhibitions and{' '}
                   <span className="font-editorial font-normal italic text-gold">
                     cultural presence.
                   </span>
@@ -448,7 +445,7 @@ export function HomePage() {
             </h2>
           </Reveal>
           <p className="max-w-md text-sm text-midnight/60">
-            Over three decades of solo and group exhibitions across Africa, Europe and the
+            About four decades of solo and group exhibitions across Africa, Europe and the
             United States.
           </p>
         </div>
@@ -474,8 +471,11 @@ export function HomePage() {
         </div>
 
         <div className="mt-9 grid gap-6 lg:grid-cols-2">
-          {exhibitions.map((exhibition) => {
-            const visual = exhibitionEraVisuals[exhibition.slug]
+          {exhibitions
+            .slice()
+            .sort((a, b) => b.year - a.year)
+            .map((exhibition) => {
+            const visual = getExhibitionVisual(exhibition.slug)
             return (
               <article
                 key={exhibition.id}
@@ -522,7 +522,7 @@ export function HomePage() {
                           .join(', ')}
                       </p>
                     )}
-                    <p className="mt-3.5 text-sm leading-relaxed text-midnight/70">
+                    <p className="mt-3.5 line-clamp-4 text-sm leading-relaxed text-midnight/70">
                       {exhibition.description}
                     </p>
                   </div>

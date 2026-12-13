@@ -66,12 +66,24 @@ export function AdminSettingsPage() {
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <label className="block space-y-1">
-          <span className="text-xs font-medium text-midnight/70">Studio Email</span>
+          <span className="text-xs font-medium text-midnight/70">WhatsApp Link</span>
           <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="brownini4@gmail.com"
+            value={whatsapp}
+            onChange={(e) => setWhatsapp(e.target.value)}
+            placeholder="https://wa.me/2348023277734"
+            className="w-full rounded-xl border border-midnight/15 px-3.5 py-2.5 text-sm outline-none focus:border-sunset"
+          />
+          <span className="text-[11px] text-midnight/45">
+            Primary public contact. Enquiry form messages open this WhatsApp chat.
+          </span>
+        </label>
+
+        <label className="block space-y-1">
+          <span className="text-xs font-medium text-midnight/70">WhatsApp / Studio Phone</span>
+          <input
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="+234 8023277734"
             className="w-full rounded-xl border border-midnight/15 px-3.5 py-2.5 text-sm outline-none focus:border-sunset"
           />
         </label>
@@ -87,21 +99,12 @@ export function AdminSettingsPage() {
         </label>
 
         <label className="block space-y-1">
-          <span className="text-xs font-medium text-midnight/70">Phone (optional)</span>
+          <span className="text-xs font-medium text-midnight/70">Internal Email (admin notifications)</span>
           <input
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="+234 ..."
-            className="w-full rounded-xl border border-midnight/15 px-3.5 py-2.5 text-sm outline-none focus:border-sunset"
-          />
-        </label>
-
-        <label className="block space-y-1">
-          <span className="text-xs font-medium text-midnight/70">WhatsApp Link or Number (optional)</span>
-          <input
-            value={whatsapp}
-            onChange={(e) => setWhatsapp(e.target.value)}
-            placeholder="https://wa.me/234..."
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="brownini4@gmail.com"
             className="w-full rounded-xl border border-midnight/15 px-3.5 py-2.5 text-sm outline-none focus:border-sunset"
           />
         </label>

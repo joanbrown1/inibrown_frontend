@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
-import { ArrowUp, Mail, MessageCircle, Phone } from 'lucide-react'
+import { ArrowUp, MessageCircle } from 'lucide-react'
 import { InstagramIcon } from '@/components/icons/InstagramIcon'
 import { Wordmark } from '@/components/ui/Wordmark'
 import { Container } from '@/components/ui/Container'
 import { footerNav, legalNav } from './navConfig'
 import { collections } from '@/services/mock/data'
+import { formatWhatsAppDisplay, whatsappChatUrl } from '@/lib/whatsapp'
 import type { SiteSettings } from '@/types'
 
 type SiteFooterProps = {
@@ -23,7 +24,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
           <div>
             <Wordmark inverse subtitle />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-ivory/65">
-              Nigerian master watercolourist based in Abuja. Over three decades of colour,
+              Nigerian master watercolourist based in Abuja. About four decades of colour,
               humanity and African storytelling through paint.
             </p>
           </div>
@@ -64,28 +65,17 @@ export function SiteFooter({ settings }: SiteFooterProps) {
             <h2 className="text-eyebrow text-gold">Connect</h2>
             <ul className="mt-5 space-y-2.5 text-sm text-ivory/75">
               {settings.address ? <li>{settings.address}</li> : null}
-              {settings.email ? (
-                <li>
-                  <a
-                    href={`mailto:${settings.email}`}
-                    className="inline-flex items-center gap-2 no-underline hover:text-ivory"
-                  >
-                    <Mail size={16} aria-hidden />
-                    {settings.email}
-                  </a>
-                </li>
-              ) : null}
-              {settings.phone ? (
-                <li>
-                  <a
-                    href={`tel:${settings.phone.replace(/\s+/g, '')}`}
-                    className="inline-flex items-center gap-2 no-underline hover:text-ivory"
-                  >
-                    <Phone size={16} aria-hidden />
-                    {settings.phone}
-                  </a>
-                </li>
-              ) : null}
+              <li>
+                <a
+                  href={settings.whatsapp || whatsappChatUrl(settings.phone ?? undefined)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 no-underline hover:text-ivory"
+                >
+                  <MessageCircle size={16} aria-hidden />
+                  WhatsApp {formatWhatsAppDisplay(settings.phone ?? undefined)}
+                </a>
+              </li>
               {settings.instagram ? (
                 <li>
                   <a
@@ -97,24 +87,6 @@ export function SiteFooter({ settings }: SiteFooterProps) {
                     <InstagramIcon className="size-4" aria-hidden />
                     Instagram
                   </a>
-                </li>
-              ) : null}
-              {settings.whatsapp ? (
-                <li>
-                  <a
-                    href={settings.whatsapp}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 no-underline hover:text-ivory"
-                  >
-                    <MessageCircle size={16} aria-hidden />
-                    WhatsApp
-                  </a>
-                </li>
-              ) : null}
-              {!settings.email && !settings.instagram && !settings.whatsapp ? (
-                <li className="text-ivory/45">
-                  Contact channels available via the enquiry form.
                 </li>
               ) : null}
             </ul>

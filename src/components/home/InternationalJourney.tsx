@@ -363,7 +363,7 @@ export function InternationalJourney({ exhibitions }: InternationalJourneyProps)
               <div className="mt-6 rounded-2xl border border-ivory/10 bg-ivory/[0.04] p-5">
                 <p className="text-sm leading-relaxed text-ivory/75">
                   Ini Brown has exhibited his work in {selected} as part of over 30 solo and
-                  group exhibitions spanning three decades.
+                  group exhibitions spanning about four decades.
                 </p>
                 <p className="mt-3 text-xs leading-relaxed text-ivory/50">
                   Detailed venue and date records for {selected} will be added here as archival
